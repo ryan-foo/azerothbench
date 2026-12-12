@@ -57,7 +57,7 @@
 <p>So v2 makes the errand a test. A fresh rogue gets 50 copper and one minute to walk into the inn and buy Stealth for 10. After logout, the saved character must have Stealth and 40 copper.</p>
 
 <h2 id="ladder">Four ways to run the test</h2>
-<p>The full errand is hard to run many times on a live client. I split it into steps that range from a cheap simulation to the real game, and I note at each step what the bot can see and what counts as success.</p>
+<p>The full errand is slow to repeat in the real game. So I split it into four steps, from a cheap simulation up to the real client. Each step changes what the bot can see and what counts as success.</p>
 <figure class="plate ladder">
 <ol>
 <li><b>Simulated inn</b><span>Sees: direction to Keryn, walkable ground within ten steps.</span><span>Success: a clear path, within 3 yd, less than 1.5 yd height gap.</span><a href="#stairs">26 trips</a></li>
@@ -65,7 +65,7 @@
 <li><b>Real client, assisted</b><span>Sees: server position and heading, plus a supplied route.</span><span>Success: Stealth in the saved spellbook and 40 copper.</span><a href="#purchase">8 attempts</a></li>
 <li class="todo"><b>Real client, alone</b><span>Sees: the game screen.</span><span>Success: the same spellbook check.</span><a href="#next">Not run yet</a></li>
 </ol>
-<figcaption>Results from different rungs are not directly comparable. Each rung changes both what the bot sees and how success is judged.</figcaption>
+<figcaption>Because of that, results from different steps can’t be compared directly.</figcaption>
 </figure>
 
 <h2 id="stairs">The bot gets under her, on the wrong floor</h2>
@@ -101,7 +101,7 @@
 </tbody></table>
 <figcaption>Practice score: original 25/33, tuned 33/33. Setting the tuned planner’s direction weight to zero also cost it all four of its Goldshire successes.</figcaption>
 </figure>
-<p>So most of the tuned planner’s practice score came from leaning one way, which happened to suit the practice buildings. Rotating the map took that away. Two practice targets also share one abbey, so a planner could learn that building’s stairs once and reuse them. Future tests hold out whole buildings, the same idea as the held-out levels in <a href="https://proceedings.mlr.press/v97/cobbe19a.html">CoinRun</a>.</p>
+<p>So the tuned planner’s Goldshire successes depended on leaning one way. Rotating the map, or zeroing that weight, removed them. Two practice targets also share one abbey, so a planner could learn that building’s stairs once and reuse them. Future tests hold out whole buildings, the same idea as the held-out levels in <a href="https://proceedings.mlr.press/v97/cobbe19a.html">CoinRun</a>.</p>
 <details><summary>How the planner picks where to walk</summary>
 <p>The program keeps the ground it has seen on this trip. It searches for an unexplored edge and scores candidates by horizontal distance to the goal, height difference, steps to get there and direction. The last three terms have adjustable weights. It sends up to eight moves at a time. Each move covers 0.7 yards along one axis in 0.1 seconds.</p>
 <p>Starting with seed 731, I scored each set of weights across all practice starts. Contact earned 6,000 points minus elapsed steps. A timeout earned zero. Each trip began with empty memory. The practice CSV gives elapsed steps, with blanks for timeouts. In the last two columns, fixed and tuned are the original and selected settings of the same planner.</p></details>
@@ -179,7 +179,7 @@
 <p>For comparison, v1 took 11 minutes from six yards out. With a supplied route and server coordinates, the whole trip from outside the inn takes about 28 seconds. The open work is doing it without either.</p>
 
 <h2 id="tasks">Other checks: steering, climbing and combat</h2>
-<p>These simulations hand the bot information it would otherwise have to read from the screen. They test the parts of the bot that run after it knows where things are.</p>
+<p>These simulations give the bot positions directly instead of making it read them from the screen. They test the parts that run once it knows where things are.</p>
 <h3>Steering on 520 new routes</h3>
 <p>A trained navigator ran 520 new routes across seven maps it had trained on. Adding a rule for getting unstuck raised arrivals from 438 to 457.</p>
 <figure class="plate" id="zones">
