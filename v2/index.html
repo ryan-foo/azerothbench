@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AzerothBench v2 · Can a game agent recover from a wrong turn?</title>
+<meta name="description" content="A pixel-to-action navigation experiment in World of Warcraft. Compare two Rust controllers and inspect the same controller succeeding and failing at the same doorway.">
+<link rel="canonical" href="https://ryan-foo.github.io/azerothbench/v2/">
+<meta property="og:title" content="AzerothBench v2 · Can a game agent recover from a wrong turn?">
+<meta property="og:description" content="Two Rust controllers, one doorway and a repeat that changed the result. Watch the paired trials and inspect every keypress.">
+<meta property="og:image" content="https://ryan-foo.github.io/azerothbench/v2/repeat.jpg">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ryan-foo.github.io/azerothbench/v2/">
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url(../_next/static/media/d38f3bca7db33566-s.p.0op912u62qdhl.woff2)}
+@font-face{font-family:Hanken;font-weight:100 900;font-display:swap;src:url(../_next/static/media/c47649aa31f9e140-s.p.3lxpqujs87tck.woff2)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 24px;max-width:1040px;font:18px/1.57 Hanken,system-ui,sans-serif;color:#1a2026;background:#fff}
+a{color:#174db6;text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration:underline}
+nav,footer,.meta,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav,footer{font-size:16px;padding:20px 0;border-bottom:1px solid #d9dfe3}
+nav a,footer a{text-decoration:none}
+nav a:first-child{color:inherit;font-weight:700}
+header{margin:32px auto 22px;max-width:890px;text-align:center}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:520;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(42px,5.5vw,66px);margin:12px 0}
+h2{font-size:clamp(32px,4vw,43px);margin:48px 0 12px}
+p{margin:0 0 18px}
+.meta,figcaption,footer,small{color:#505d69;font-size:16px}
+.meta{justify-content:center;gap:10px}
+.meta strong{color:#163e87}
+header p{max-width:720px;margin:0 auto;font-size:clamp(18px,2.1vw,22px);line-height:1.4}
+figure{margin:0 auto;max-width:928px}
+video{display:block;width:100%;aspect-ratio:1040/484;background:#10171c;border-radius:6px}
+.controls{justify-content:center;gap:6px;margin:14px 0 8px}
+button{font:600 15px Hanken,system-ui;padding:9px 13px;background:#f0f3f6;border:0;color:#2f4456;border-radius:5px;cursor:pointer}
+button:hover{background:#dde7f4}
+button[aria-pressed=true]{background:#163e87;color:white}
+figcaption{text-align:center}
+section{max-width:704px;margin:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:17px;margin:18px 0 10px}
+td,th{text-align:right;padding:11px 5px;border-bottom:1px solid #dbe0e5}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-weight:550;color:#536071}
+tbody th{font-weight:550}
+td b{color:#00634e}
+small{display:block;margin:0 0 22px}
+details{border-block:1px solid #dbe0e5;padding:15px 0;font-size:16px}
+summary{cursor:pointer;font-weight:650}
+details p{margin:12px 0 0}
+footer{margin-top:54px;border-top:1px solid #dbe0e5;padding:22px 0 42px}
+@media(max-width:600px){body{padding:0 16px;font-size:17px}header{margin:28px auto 20px}.meta,figcaption,small{font-size:14px}nav{font-size:15px}figure{margin-inline:-10px}button{font-size:14px;padding:9px 10px}.controls{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-inline:6px}.controls button{grid-column:span 2;padding-inline:2px}.controls button:nth-child(n+4){grid-column:span 3}.date{display:none}figcaption{padding:0 12px}table{font-size:14px}td,th{padding:9px 3px}h2{margin-top:34px}}
+</style>
+</head>
+<body>
+<nav><a href="../../">Ryan Foo · Research</a><a href="../">Original AzerothBench ↗</a></nav>
+<main>
+<header>
+<div class="meta"><strong>AzerothBench v2</strong><span>·</span> Pixel navigation <span class="date">· &nbsp;13 December 2026</span></div>
+<h1>Can a game agent recover from a wrong turn?</h1>
+<p>A rogue starts outside the Goldshire inn. After one screenshot, we turn the character without warning. Can it still get inside?</p>
+</header>
+<figure>
+<video id="runs" controls playsinline preload="metadata" poster="repeat.jpg" aria-label="Paired World of Warcraft trials with keypresses and distance from the goal" aria-describedby="caption" src="recovery.mp4"></video>
+<div class="controls" aria-label="Play from a chapter" role="group" id="chapters" hidden></div>
+<figcaption id="caption">The same program reached the target on its first right-turn attempt and missed on its second. <a href="recovery.mp4">Watch all 29 seconds</a></figcaption>
+</figure>
+<section>
+<h2>Why a doorway?</h2>
+<p>In the <a href="../">first AzerothBench study</a>, a rogue reached level 9 and killed 450 enemies. It kept getting stuck on doors, walls and stairs. The controller could read game state from a strip of colored pixels, but the strip couldn’t tell it where the opening was.</p>
+<p>For v2 we gave the controller the ordinary game view. In an <a href="door.mp4">initial test with three starting angles</a>, a program that looked at just one screenshot got inside three times out of three. It could ignore every image after that.</p>
+<p>So we moved the turn <em>after</em> the first screenshot.</p>
+<h2>One difference between the programs</h2>
+<p>Both Rust programs compare the view with the same practice image of the doorway. Both walk forward for 1.4 seconds. <strong>Look once</strong> chooses its turn from the first frame. <strong>Check again</strong> also looks at 0.8, 1.3 and 1.8 seconds and can steer before walking.</p>
+<p>We ran the game client on a private server. A finish counts if the character stops within two yards of the target. The numbers below are the remaining distance in yards. <b style="color:#00634e">✓</b> marks a pass.</p>
+<table aria-label="Remaining distance in yards">
+<thead><tr><th>Controller</th><th>Left turn</th><th>Right turn</th><th>No turn</th></tr></thead>
+<tbody>
+<tr><th>Look once</th><td>7.96</td><td>4.40</td><td><b>✓ 0.92</b></td></tr>
+<tr><th>Check again</th><td>5.51</td><td><b>✓ 1.34</b></td><td><b>✓ 0.92</b></td></tr>
+<tr><th>Check again, repeat</th><td>—</td><td>8.96</td><td><b>✓ 1.17</b></td></tr>
+</tbody>
+</table>
+<small>Eight navigation trials. We ran the left-turn feedback case once. A ninth trial with no inputs finished 8.13 yards away. <a href="trials.csv" download>Download all nine trials (CSV)</a></small>
+<h2>The turn that worked once</h2>
+<p>Watch the <a href="recovery.mp4#t=17.4" data-seek="17.4">two right-turn attempts</a>. In both, the program pressed left twice. On the successful run it started correcting at 0.8 seconds. On the miss it started half a second later.</p>
+<p>The program received 44 screenshots each time. All 44 were different on the first run. Only 25 were different on the repeat. The game can render more slowly than the agent samples it. Even a change in the interface counts as a different image, so this count alone can’t explain the miss.</p>
+<p>We could test a narrower question. Did later images change the keys the program pressed? We replayed every run with the first frame repeated throughout. Both corrective turns disappeared in all three disturbed feedback runs. Fresh images changed the decisions. Only one of those three live runs reached the target.</p>
+<details>
+<summary>How the harness works and what the CSV records</summary>
+<p>Each run starts a new process. For 4.4 seconds it receives a 500 × 360 RGB image every 100 milliseconds and requests one key. The minimap stays visible. We leave the telemetry addon inactive and mask the top 32 rows. The policy receives no server coordinates.</p>
+<p>At zero-based ticks 2 and 3 the driver substitutes a left turn, a right turn or a release. This standardizes input duration. The angle actually turned can vary. The server measures the final three-dimensional distance. The saved position after logout must agree with the end reading within 0.1 yard.</p>
+<p>In the CSV, <code>once</code> and <code>feedback</code> are the two controllers. Each character in the requested and applied key columns represents a tick. A dot releases the keys, <code>a</code> turns left, <code>d</code> turns right and <code>w</code> walks forward. Replaying the original frames reproduced all 396 requests.</p>
+<p>One login attempt and one policy launch failed before a scored run. We fixed the launch path and ran the missing left-turn case in a batch that also repeated the right-turn and undisturbed cases. The footage shows the first completed comparison for each condition, then the repeats.</p>
+</details>
+<h2>What would a planner add?</h2>
+<p><a href="https://maxbittker.github.io/runebench/">RuneBench</a> lets coding agents run TypeScript against a game server and measures what they accomplish. Here the agent can be any program that takes images and returns keys. That lets us ask when a second model earns its place.</p>
+<p>The next task is to find the trainer upstairs. Give one action model the screen and the objective. Then give the same model a planner that can suggest a subgoal, such as finding the foot of the stairs. Keep the starts and time budget fixed. Score whether the server confirms the interaction.</p>
+<p>This pilot used two hand-written controllers and one familiar doorway. It leaves open whether a learned model, alone or with a planner, could find its way through an unfamiliar building.</p>
+</section>
+</main>
+<footer><a href="../../">Ryan Foo · Research</a><a href="../limits/">Where rules break down ↗</a><a href="trials.csv" download>Trial data ↓</a></footer>
+<script>
+const player=document.querySelector('video'),bar=document.querySelector('#chapters');
+const chapters=['Left turn','Right turn','No turn','Right turn replay','No turn replay'];
+function jump(t){player.currentTime=t;player.play().catch(()=>{});}
+chapters.forEach((name,i)=>{
+ const b=document.createElement('button');
+ b.textContent=name;
+ b.onclick=()=>jump(i*5.8+0.001);
+ bar.append(b);
+});
+bar.hidden=false;
+player.ontimeupdate=()=>Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===Math.min(4,Math.floor(player.currentTime/5.8))));
+document.querySelector('[data-seek]').onclick=e=>{e.preventDefault();player.scrollIntoView({block:'center'});jump(17.401)};
+</script>
+</body></html>
