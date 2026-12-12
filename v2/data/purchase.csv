@@ -1,0 +1,9 @@
+attempt,verdict,client_knows,client_copper,saved_knows,saved_copper
+1,unverified,false,0,,
+2,timeout,false,50,0,50
+3,timeout,false,50,0,50
+4,timeout,false,50,0,50
+5,unverified,true,50,1,40
+6,assisted 28.471s,true,40,1,40
+7,assisted 28.046s,true,40,1,40
+8,assisted 28.252s,true,40,1,40

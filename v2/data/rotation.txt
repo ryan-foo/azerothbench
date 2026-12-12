@@ -1,0 +1,4 @@
+0 degrees  fixed 5/13  tuned 4/13  no side bias 0/13
+90 degrees  fixed 5/13  tuned 0/13  no side bias 0/13
+180 degrees  fixed 5/13  tuned 0/13  no side bias 0/13
+270 degrees  fixed 5/13  tuned 0/13  no side bias 0/13
