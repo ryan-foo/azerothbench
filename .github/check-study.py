@@ -39,7 +39,8 @@ assert [
     sum(t["contact"] for t in traces if t["planner"] == p) for p in ["fixed", "tuned"]
 ] == [5, 4]
 assert traces[8]["points"][561] == [0.622, 6.75] and not traces[8]["contact"]
-assert traces[0]["points"][442][1] == 6.75 and len(traces[0]["points"]) == 555
+assert traces[0]["points"][442] == traces[8]["points"][561]
+assert traces[0]["contact"] and len(traces[0]["points"]) == 555
 practice = rows("data/practice.csv")
 assert len(practice) == 33 and [
     sum(bool(r[key]) for r in practice) for key in ["fixed_ticks", "tuned_ticks"]
@@ -56,6 +57,9 @@ assert len(nav) == 60 and Counter(r["task"] for r in nav if int(r["reached"])) =
 }
 combat = rows("data/combat.csv")
 assert len(combat) == 160
+for program, minutes in [("mission", 53), ("gpt-6.1-sol", 37.5)]:
+    elapsed = sum(int(r["ms"]) for r in combat if r["program"] == program)
+    assert abs(elapsed / 60_000 - minutes) < 0.25
 for name, wins, taps in [
     ("mission", 40, 3738),
     ("gpt-6.1-sol", 40, 13306),
@@ -97,6 +101,6 @@ assert events[0]["distance_readout"] == "6.3"
 windows = [r for r in events if r["event"] == "trainer"]
 assert (
     round(float(windows[0]["seconds"])) == 668
-    and int(windows[0]["copper"]) - int(windows[-1]["copper"]) == 900
+    and (windows[0]["copper"], windows[-1]["copper"]) == ("1154", "254")
 )
 print("Verified the published results.")

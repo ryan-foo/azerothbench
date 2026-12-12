@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AzerothBench v2 · Six yards from the trainer — Ryan Foo</title>
-<meta name="description" content="A rogue reached level 9 with level 1 abilities. Reconstruct the failed trip to its trainer, inspect 26 paths and watch two controllers try the inn door in World of Warcraft.">
+<meta name="description" content="A World of Warcraft bot spent 11 minutes getting the last six yards to a rogue trainer. AzerothBench v2 tests whether it can find the stairs and learn Stealth in a minute.">
 <link rel="canonical" href="https://ryan-foo.github.io/azerothbench/v2/">
 <meta property="og:title" content="AzerothBench v2 · Six yards from the trainer">
-<meta property="og:description" content="Why a program that killed 450 enemies couldn't get upstairs in a World of Warcraft inn.">
+<meta property="og:description" content="A World of Warcraft bot spent 11 minutes getting the last six yards to a rogue trainer. AzerothBench v2 tests whether it can find the stairs and learn Stealth in a minute.">
 <meta property="og:image" content="https://ryan-foo.github.io/azerothbench/rogue-inn-zoom.jpg">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://ryan-foo.github.io/azerothbench/v2/">
@@ -20,18 +20,18 @@
 <main>
 <article>
 <h1>Six yards from the trainer</h1>
-<p class="lead">In 6.4 hours of World of Warcraft, a rogue killed 450 enemies and reached level 9. It was still using its level 1 abilities. The trainer was upstairs.</p>
+<p class="lead">When my World of Warcraft bot got within 6.3 yards of the rogue trainer, she was still a flight of stairs away. It took another 11 minutes and 8 seconds to open her menu.</p>
 <figure class="opening">
 <video controls muted playsinline preload="none" poster="../rogue-inn-zoom.jpg" src="../rogue-inn-zoom.mp4" aria-label="The rogue faces a wall below the trainer in the original run"></video>
-<figcaption><b>Lion’s Pride Inn, Goldshire</b>The green bar above the wall belongs to Keryn Sylvius. The program knew it had selected her, but had no view of the stairs. <a href="../papers/azerothbench.pdf#page=5">Original run, table 3</a></figcaption>
+<figcaption><b>Lion’s Pride Inn, Goldshire</b>The green bar above the wall belongs to Keryn Sylvius, the rogue trainer. The bot has her selected. The stairs are out of view. <a href="../papers/azerothbench.pdf#page=5">Original run, table 3</a></figcaption>
 </figure>
-<p>When the guide first put the rogue within seven yards of Keryn, the distance readout said <strong>6.3 yards</strong>. It took another 11 minutes and 8 seconds to open her training menu, including retries. By then an operator had supplied two routes. The rogue spent 900 copper. The log didn’t record its spellbook, so I still can’t tell you which ability it learned. <a href="data/errand.csv">Read the event log</a>.</p>
-<p>For <a href="../">AzerothBench</a> I measured how far a program could level a character. For v2 I picked one errand that the leveling curve had hidden. Start a new rogue outside the inn with 50 copper. Give it one minute to find Keryn and learn Stealth for 10. Check the spellbook after logout.</p>
-<p>I can get the rogue to do it with directions. I haven’t seen it finish unaided. Here’s where it gets lost.</p>
+<p>In the original <a href="../">AzerothBench</a> run, the rogue killed 450 enemies in 6.4 hours and reached level 9 using its level 1 abilities. Getting upstairs took several tries and two routes supplied by a human operator. At the trainer, the rogue’s balance fell from 1,154 copper to 254. The <a href="data/errand.csv">log</a> tracked money but omitted the spellbook.</p>
+<p>For v2 I added a spellbook check and gave a fresh rogue 50 copper and one minute to walk into the inn and buy Stealth for 10. After logout, the saved character should have Stealth in its spellbook and 40 copper in its purse.</p>
+<p>With a recorded route around the upstairs railing, the bot bought Stealth three times in about 28 seconds apiece. It has yet to finish the errand unaided.</p>
 
-<h2 id="stairs">A map can put you on the wrong floor</h2>
-<p>I started with a simulation of the inn. At each decision the program could see the trainer’s relative position and the ground it could walk on within ten steps. A search with the entire map found a path from each of 13 starts in under 17 seconds. The program had 60.</p>
-<p>Watch what happened on start 5. At 56.1 seconds the rogue was <strong>0.62 yards away on the map</strong> and <strong>6.75 yards below Keryn</strong>. It ran out of time downstairs.</p>
+<h2 id="stairs">The floor below Keryn</h2>
+<p>In a simulation of the inn, the bot can tell where Keryn is relative to it and which ground it can walk on within ten steps. With the whole floor plan, a search finds a route taking less than 17 seconds from any of the 13 starting positions.</p>
+<p>From start 5 the bot walked almost directly under Keryn. At 56.1 seconds it was <strong>0.62 yards away on the map</strong> and <strong>6.75 yards below her</strong>. It had less than four seconds left.</p>
 <figure id="trace" class="plate" hidden>
 <div class="line"><label>Trip <select id="trip" aria-label="Simulated trip"></select></label><span id="outcome"></span></div>
 <div class="line"><b>Distance on the map</b><output id="flat"></output></div>
@@ -40,31 +40,32 @@
 <svg id="vertical" aria-label="Vertical gap to trainer over time" role="img"></svg>
 <input id="time" aria-label="Time into trip in tenths of a second" type="range" min="0" max="600" value="561">
 <div class="line"><output id="seconds"></output><button id="closest">Closest on map</button><button id="end">Finish</button></div>
-<figcaption>Drag the time slider to follow the trip in 0.1-second steps. At zero on the lower plot the rogue is on Keryn’s level. In the data, each point gives horizontal distance and height below Keryn, in yards. <a href="data/traces.json">All 26 paths</a></figcaption>
+<figcaption>The lower line reaches zero at Keryn’s floor height. Use the slider to step through <a href="data/traces.json">all 26 trips</a> a tenth of a second at a time.</figcaption>
 </figure>
-<p>If I had counted every trip that came within three yards on the map, I’d have credited 14 of the 26 runs above. Only nine met the contact test. That test requires a three-dimensional distance of at most three yards, less than 1.5 yards of height difference and a clear path across the walkable surface to the trainer. The simulation stops there, before any conversation or purchase. Try start 1 with the original planner. The rogue passes under Keryn at 44.2 seconds, then makes contact at 55.4.</p>
+<p>On the trip from start 1, both distance readings were identical at 44.2 seconds. The bot reached her 11.2 seconds later.</p>
+<p>In the simulation, contact requires a clear walkable path to Keryn, at most three yards of distance in 3D and less than 1.5 yards of height difference. Nine trips qualified. Scoring by distance on the map alone would have counted 14. The simulation ends at contact, before the trainer menu opens.</p>
 
-<h2 id="transfer">What changed when I turned the map</h2>
-<p>The planner decides how much extra walking is worth it to gain height or explore one side of the map. I tried 24 sets of weights on 33 starts in an abbey and a cottage. The best set solved <a href="data/practice.csv">every practice start</a>. I froze those weights and sent the planner to Goldshire.</p>
+<h2 id="transfer">A preference for one compass direction</h2>
+<p>I tried 24 ways of weighting the planner’s choices about where to explore. The best one reached the trainer on <a href="data/practice.csv">all 33 practice runs</a> in an abbey and a cottage. I kept those settings for the first visit to Goldshire, where the original planner did slightly better.</p>
 <table>
 <caption>Trainer contact within 60 seconds</caption>
 <thead><tr><th>Planner</th><th>Practice</th><th>Goldshire</th><th>Goldshire, axes rotated 90°</th></tr></thead>
 <tbody><tr><th>Original</th><td>25/33</td><td>5/13</td><td>5/13</td></tr>
 <tr><th>Tuned</th><td>33/33</td><td>4/13</td><td>0/13</td></tr></tbody>
 </table>
-<p>On the same 13 starts, tuning rescued two trips and spoiled three. Then I rotated the coordinate axes the planner saw. I left the building, the starts and the legal moves alone. All four tuned successes disappeared. At 180° and 270° the tuned planner also went zero for 13. One of the three weights rewarded exploring in a particular compass direction. Setting it to zero also erased all four successes. <a href="data/rotation.txt">Rotation results</a>.</p>
+<p>One weight favored exploration in a particular compass direction. I <a href="data/rotation.txt">rotated the coordinates</a> the planner received, keeping the inn, starting positions and available moves identical. At 90°, 180° and 270° the original planner still finished five trips out of 13. The tuned planner failed every trip at all three angles. Setting the directional weight to zero also cost it all four successes.</p>
 <details><summary>How the planner chooses where to walk</summary>
 <p>The program keeps the ground it has seen on this trip. It searches for an unexplored edge, scoring candidates by horizontal distance to the goal, height difference, steps to get there and direction. The latter three terms have adjustable weights. It sends up to eight moves at a time. Each move covers 0.7 yards along one axis in 0.1 seconds.</p>
 <p>Starting with seed 731, I scored each set of weights across all practice starts. Contact earned 6,000 points minus elapsed steps. A timeout earned zero. Each trip began with empty memory. The practice CSV gives elapsed steps, with blanks for timeouts. In the two final columns, fixed and tuned refer to the original and selected settings of the same planner.</p></details>
-<p>Two of the three practice targets also turned out to share the same abbey. Counting targets as buildings would have overstated the variety in practice. This is why I want to hold out entire buildings, much as <a href="https://proceedings.mlr.press/v97/cobbe19a.html">Cobbe and colleagues</a> held out levels in CoinRun.</p>
+<p>Two practice targets share an abbey. A planner could learn the way upstairs on one errand and use it on the other. For that reason I reserve whole buildings for testing, following the split by level in <a href="https://proceedings.mlr.press/v97/cobbe19a.html">CoinRun</a>.</p>
 
-<h3>What if the rogue has been here before?</h3>
-<p>I saved each of the original planner’s five successful paths. For each one I started the rogue at the other twelve positions. When the planner recognized a spot on the saved route, it walked toward the furthest familiar point it could see along that route.</p>
-<p>Without the route it made contact <strong>20 times in 60</strong>. With the route it made contact <strong>60 times in 60</strong>. That sounds like a much bigger result than it is. There are still only 13 starts in one inn. The simulator even gives each location a stable ID. Recognizing the same landing from a different camera angle is a problem we skipped. <a href="data/memory.csv">Compare the 60 pairs</a>.</p>
+<h3>Returning to the inn</h3>
+<p>I saved the five routes that worked for the original planner in Goldshire. For each route I tried the other twelve starting positions. As soon as the bot recognized part of the route, it headed for the furthest point along it that it could see.</p>
+<p>The saved route brought the bot to Keryn on <a href="data/memory.csv">all 60 attempts</a>, up from 20 without it. Those 60 attempts reuse the same 13 starting positions. The simulator assigns a permanent ID to each location, so the bot can recognize a landing even when it approaches from the opposite direction.</p>
 
-<h2 id="screen">What could the rogue do from the screen?</h2>
-<p>The original controller read a strip of colored pixels that encoded game state. I switched that strip off and gave two Rust programs the normal game view, minimap included. Each program got a practice picture of the doorway. The shorter task was to walk inside and stop within two yards of a specific spot.</p>
-<p>In the <a href="door.mp4">first three pairs of trials</a> I varied the starting angle. A program that looked only once succeeded from all three angles. I could have unplugged the camera after the first frame. So I moved the turn to <em>after</em> the first frame.</p>
+<h2 id="screen">Walking through the door by sight</h2>
+<p>The original bot read game state from a strip of colored pixels. I switched the strip off and gave two Rust programs a reference image of the doorway and the usual game view, including the minimap. The goal was to walk inside and stop within two yards of a fixed position.</p>
+<p>In the <a href="door.mp4">first three pairs of trials</a>, the bot started at three different angles. A single look at the door was enough to succeed from all three. To find out whether the bot could correct course, I forced it to turn 0.2 seconds into the run, after it had already seen the door.</p>
 <figure class="plate" id="film">
 <video controls playsinline preload="metadata" poster="repeat.jpg" src="recovery.mp4" aria-label="Paired doorway trials showing both the first runs and repeats" aria-describedby="vdesc"></video>
 <figcaption id="vdesc">Both programs hold the forward key for 1.4 seconds. One looks once. The other checks again at 0.8, 1.3 and 1.8 seconds. Choose a turn to watch the pair, or a linked distance to see the repeat.</figcaption>
@@ -76,19 +77,19 @@
 <tr><th><a href="recovery.mp4#t=5.8" data-t="5.8">Right</a></th><td>4.40</td><td><b>1.34</b></td><td><a href="recovery.mp4#t=17.4" data-t="17.4" aria-label="Replay right turn attempts together">8.96</a></td></tr>
 <tr><th><a href="recovery.mp4#t=11.6" data-t="11.6">None</a></th><td><b>0.92</b></td><td><b>0.92</b></td><td><a href="recovery.mp4#t=23.2" data-t="23.2" aria-label="Replay both undisturbed attempts">1.17</a></td></tr>
 </tbody></table>
-<figcaption>Eight runs and a ninth with no input, which ended 8.13 yards away. We didn’t repeat the left turn. <a href="trials.csv">Trial data and keys</a></figcaption>
+<figcaption>The ninth trial, with no input, ended 8.13 yards from the target. The left turn ran only once per program. <a href="trials.csv">Trial data and keys</a></figcaption>
 </figure>
-<p>In the <a href="recovery.mp4#t=17.4" data-t="17.4">two right-turn attempts</a>, the same program pressed left twice. The first time it began correcting at 0.8 seconds and got inside. On the repeat it began half a second later and walked past the door.</p>
-<p>Each attempt supplied 44 images. On the first run all 44 differed. On the second only 25 did. Even a change in the interface counts as a different image, so this doesn’t tell us whether a stale view caused the miss.</p>
-<p>I replayed all nine recordings through a fresh build. It reproduced all 396 key requests. Then I fed it the first picture 44 times. The corrective turns disappeared on all three disturbed runs with feedback. Later images changed the decisions on all three trips. Only one ended inside the target area.</p>
+<p>On <a href="recovery.mp4#t=17.4" data-t="17.4">both right turns</a> the program that kept looking tapped left twice. The first time it started correcting at 0.8 seconds and finished 1.34 yards from the target. On the repeat it started half a second later and walked past the door.</p>
+<p>The first run had 44 distinct frames out of 44. The repeat had 25. A change anywhere in the interface counts, so the frame count alone can’t establish how current the view of the door was.</p>
+<p>A fresh build reproduced all 396 key requests from the nine recordings. When I replayed the first frame in place of every later frame, the program stopped correcting course on all three forced turns. With live images it corrected on all three and reached the target once.</p>
 <details><summary>What the controller sees and when the keys land</summary>
 <p>Each episode starts a fresh process. Every 100 milliseconds it receives a 500 × 360 RGB image and requests one key or a release. The top 32 rows are masked. The program gets no server coordinates. It estimates the door’s horizontal offset by comparing patches against the practice image.</p>
 <p>At ticks 2 and 3, counting from zero, the driver substitutes a left turn, a right turn or a release. The input lasts 200 milliseconds. The angle actually turned can vary. We stop after 4.4 seconds and compare the final server position with the saved position after logout. They must agree within 0.1 yard.</p>
 <p>In the CSV, each character represents a tick. A dot releases the keys, <code>a</code> and <code>d</code> turn left and right, and <code>w</code> walks forward. The requested and applied columns separate the program’s choice from the intervention. One login and one launch failed before scoring. The corrected batch supplied the missing left-turn trial and repeated the other two conditions.</p></details>
 
-<h2 id="purchase">The spell appeared before the money changed</h2>
-<p>For the complete errand I gave the controller a recorded route around the railing, position readings and the character’s heading from the server. An addon handled the trainer menu. This was a check that we could finish the job and recognize a valid purchase.</p>
-<p>Attempt five is the one I’d keep for testing the grader. The spell appeared. The client still showed 50 copper. The saved character had 40. I marked the attempt unverified and changed the recorder to wait for both updates.</p>
+<h2 id="purchase">Checking the purchase</h2>
+<p>To test the full errand on a private server, I supplied the route around the railing and read the rogue’s position and heading from the server. An addon handled the purchase.</p>
+<p>On the fifth attempt, Stealth appeared in the spellbook while the client still showed the full 50 copper. The server saved a balance of 40. I left that attempt unverified and changed the recorder to wait for both the spell and the new balance.</p>
 <table><caption>Attempt six on the private server</caption>
 <tbody>
 <tr><th>Start</th><td>50 copper, no Stealth</td></tr>
@@ -97,12 +98,12 @@
 <tr><th>28.471 s</th><td>Spell learned, 40 copper</td></tr>
 <tr><th>After logout</th><td>Spell 1784 active, 40 copper</td></tr>
 </tbody></table>
-<p>Of eight attempts, three timed out. The first lacked a saved character record and the fifth had conflicting readings. Three met all the checks with assistance. The other two confirmed purchases took 28.046 and 28.252 seconds. <a href="data/purchase.csv">All eight attempts</a>.</p>
+<p>Of the <a href="data/purchase.csv">eight attempts</a>, the first lacked a saved character record and the next three timed out. Only attempts six through eight passed every check. The last two took 28.046 and 28.252 seconds.</p>
 
-<h2 id="tasks">The other tests behind the errand</h2>
-<p>The client runs tell us whether the spell reached the character. They’re a slow way to find out whether a change to steering helps. I used three smaller simulations to test separate decisions. Each gives the program information a player would have to extract from the screen.</p>
+<h2 id="tasks">Steering, climbing and combat</h2>
+<p>The following simulations give the bot direct access to information it would otherwise have to read from the screen.</p>
 <h3>Steering on 520 routes</h3>
-<p>I held the learned model fixed and sampled 520 new routes across seven familiar maps. The hybrid adds a rule for recovering when the learned navigator gets stuck. On the same routes it rescued 25 failures and turned six successes into misses.</p>
+<p>I tested a trained navigator on 520 new routes across seven maps it had seen before. Adding a rule for getting unstuck raised the number of arrivals from 438 to 457.</p>
 <figure class="plate" id="zones">
 <div class="line"><label>Map <select id="zone"><option value="">All seven maps</option></select></label><span id="count">520 routes</span></div>
 <table><caption>Arrivals in the flat movement simulator</caption>
@@ -113,12 +114,13 @@
 </tbody></table>
 <figcaption><span id="paired" aria-live="polite">Recovery saved 25 trips and lost 6. All three missed 51.</span> <a href="data/routes.csv">Route outcomes</a></figcaption>
 </figure>
-<p>On Teldrassil the rule actually lost ground. It rescued two trips and spoiled three. The simulation checks for a finish within seven yards before each move, up to 600 moves. Counting the last move too changes none of these 520 results. Then I checked the terrain. For 194 of these routes, a second program, Polestar, couldn’t find a path. The flat simulator still credited the hybrid with 146 arrivals on those routes. Either system could be wrong. <a href="data/terrain.csv">Compare the terrain checks</a>. A blank length means the tool returned no path.</p>
+<p>On Teldrassil the rule helped on two routes and hurt on three. The simulator checks for arrival within seven yards before each of 600 moves. Including the last move changes none of the results.</p>
+<p>How many of those routes could a character actually walk? Of the 457 arrivals, 146 were on routes where <a href="data/terrain.csv">Polestar found no path</a> across the terrain. Polestar returned no path on 194 routes in total, shown as blank lengths in the file. Checking the disputed routes in the game would help distinguish obstacles the flat simulation missed from paths Polestar missed.</p>
 <h3>Climbing and descending</h3>
 <p>On measured walkable ground the original planner completed 52 of 60 practice routes. It reached 14 of 15 direct destinations, 13 of 15 detours, all 15 descents and 10 of 15 climbs. Four of the five failed climbs were at Goldshire.</p>
-<p>Here the planner had to finish within two legal steps of a waypoint in a minute. Standing on the other side of a wall could be a miss even if the waypoint was a yard away. I checked that another 40 routes on two reserved layouts are reachable and left them unscored. <a href="data/navigation.csv">Practice routes</a>.</p>
+<p>The planner had one minute to get within two legal steps of a waypoint. A wall could put a waypoint a yard away out of reach. The <a href="data/navigation.csv">60 practice routes</a> exclude 40 routes in two other buildings. I checked that those routes are walkable and left them unscored.</p>
 <h3>Fighting and leveling</h3>
-<p>I borrowed an idea from <a href="https://maxbittker.github.io/runebench/">RuneBench</a>, where agents write and run TypeScript against a RuneScape server. In this experiment each model wrote one Rust program from the same brief. I froze the code before play. The programs played without calling the models again.</p>
+<p>In <a href="https://maxbittker.github.io/runebench/">RuneBench</a>, agents write and run TypeScript against a RuneScape server. For this test, each model wrote one Rust program from the same brief. Once play began, the program ran on its own.</p>
 <table><caption>Ten starts per task in a simplified combat simulator</caption>
 <thead><tr><th>Program</th><th>Fight</th><th>Grind</th><th>Level</th><th>Camp</th></tr></thead>
 <tbody>
@@ -128,12 +130,13 @@
 <tr><th>No input</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 </tbody></table>
 <p>The warrior starts at level 6. Fight means defeating one wolf in 30 seconds. Grind means five boars in three minutes. Level means reaching 7 in five minutes. Camp means reaching 8 and defeating two level 9 enemies in 15 minutes. A death, skipped step or timeout fails the case.</p>
-<p>Sol’s program finished all 40 cases faster than the existing controller, with 13,306 key taps against 3,738. Movement holds are excluded. I had to correct the brief after a pilot. It said looting was optional, but boars only respawned after looting. I regenerated both programs and reused the cases. These are results for the two submissions. One sample each can’t rank the models. <a href="data/combat.csv">All 160 outcomes</a>.</p>
+<p>Sol’s program finished faster in every case. Across the 40 cases it took about 37½ minutes of simulated time and tapped keys 13,306 times. The existing program took about 53 minutes and tapped 3,738 times. These counts exclude held movement keys.</p>
+<p>The pilot brief called looting optional. In the simulator, boars only respawned after looting. I corrected the brief, regenerated both programs and reused the cases. The <a href="data/combat.csv">160 results</a> cover one submission per model.</p>
 
-<h2 id="next">Would a second model find the stairs?</h2>
-<p>I’d give a vision model one job first. Walk to Keryn and open her trainer window. Run it alone, then add a planner that can suggest a short instruction such as “go around the railing.” Give both versions the same camera, controls, starts and minute on the clock. Repeat with the planner seeing only the first frame while the movement model keeps its live view.</p>
-<p>That last comparison tests whether the planner needs to see the trip unfold. An upstairs interaction and a saved spell would still be separate outcomes. The test that matters most is the first visit to another building, before either program has a route to remember.</p>
-<p>I haven’t run this comparison with a learned pixel model, a human player or an ensemble. The learned steering results above came from the flat simulator.</p>
+<h2 id="next">A first visit to another building</h2>
+<p>A bot that remembers the stairs at the Lion’s Pride Inn could still get lost in the next inn. The next test starts outside an unfamiliar building with no saved route. The first question is whether it can get close enough to open the trainer menu. The spellbook check comes after that.</p>
+<p>I’d give a model that plays from the screen one minute on its own, then repeat the same starts with a second model giving directions such as “go around the railing.” On a third pass, the adviser would see only the opening frame. That would test whether the adviser needs to follow the trip to help.</p>
+<p>So far the doorway trials have used image matching. The trained navigator ran only in the flat simulator. I haven’t tested a human player or a trained model on the doorway task yet.</p>
 
 <section id="evidence">
 <h2>Data &amp; sources</h2>
