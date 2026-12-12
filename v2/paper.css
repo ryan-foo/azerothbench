@@ -64,3 +64,41 @@ li{padding:9px 0;border-top:1px solid var(--rule)}
 @media(max-width:800px){body{padding:0 22px;font-size:20px}.opening{display:block}.opening b{display:inline;margin-right:6px}.opening figcaption{margin-top:10px}h1{margin-top:42px}h2{margin-top:46px}}
 @media(max-width:520px){body{padding:0 17px;font-size:19px}header,footer{font-size:14px;gap:9px;padding:16px 0}header strong{padding-left:9px}h1{margin:34px auto 13px;font-size:clamp(43px,11.8vw,58px)}.lead{font-size:22px;margin-bottom:20px}figure{margin-block:23px 29px}figcaption,caption,.line,#trace{font-size:15px}table{font-size:15px}td,th{padding:10px 3px}h3{font-size:21px}#outcome{width:100%}.bar{width:34%}.opening b{display:block;margin:0}#trace svg{height:100px}#trace .line{gap:6px 10px}#seconds{margin-right:0}#evidence{font-size:16px}#replays th:last-child{width:27%}video{width:calc(100% + 34px);margin-inline:-17px}}
 @media(max-width:365px){header{font-size:13px;gap:6px}header strong{padding-left:6px}table{font-size:14px}.line,#trace{font-size:14px}}
+
+.glance{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:none;margin:8px 0 40px;font:15px/1.4 var(--sans)}
+.glance div{border-top:3px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.glance b{font:560 28px/1.1 Newsreader,Georgia,serif;letter-spacing:-.02em}
+.glance span{color:var(--sub);flex:1}
+.wide{max-width:none}
+img{display:block;width:100%;height:auto}
+.timeline{width:100%;height:auto;display:block;font-family:var(--sans)}
+.ladder ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:rung}
+.ladder li{border:1px solid var(--rule);border-top:4px solid #1f7a63;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:var(--sub)}
+.ladder li b{color:var(--ink);font-size:16px}
+.ladder li b::before{counter-increment:rung;content:counter(rung) ". "}
+.ladder li span{flex:0}
+.ladder li a{margin-top:auto}
+.ladder li.todo{border-top-color:#acb5bb;border-style:dashed solid solid}
+#phase{width:100%;height:auto;display:block;margin:6px 0 4px;font-family:var(--sans)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin:4px 0 16px}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:currentColor}
+.k-hit::before{color:#1f7a63}.k-miss::before{color:#943e1f}.k-sel::before{color:#19232a}
+.bars td{text-align:left;white-space:nowrap}
+.bars i{display:inline-block;height:14px;width:calc(var(--v) / var(--max,13) * 70%);background:#4273a3;margin-right:8px;vertical-align:-2px}
+.bars i.alt{background:#c0705a}
+.bars thead th{text-align:left}
+.heat td{text-align:center;background:color-mix(in srgb,#1f7a63 calc(var(--v) * 8%),#fff);color:var(--ink);font-weight:600}
+.heat td[style="--v:10"]{color:#fff}
+.attempts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.attempts li{padding:10px 8px;font-size:13px;line-height:1.3;color:var(--sub);border-top:4px solid}
+.attempts b{display:block;font-size:18px;color:var(--ink)}
+.attempts .p{border-color:#1f7a63;background:#e8f3ef}.attempts .t{border-color:#c0705a;background:#f8ece7}.attempts .u{border-color:#acb5bb;background:#f2f4f5}
+.krow{display:grid;grid-template-columns:200px 1fr 70px;align-items:center;gap:10px;font-size:14px;padding:3px 0}
+.krow b{text-align:right;font-variant-numeric:tabular-nums}.krow .hit{color:#1f7a63}.krow .miss{color:#943e1f}
+.cells{display:grid;grid-template-columns:repeat(44,1fr);gap:1px}
+.cells i{height:16px;background:#ebeff2}
+.cells i.w{background:#4273a3}.cells i.t{background:#d49a2a}.cells i.f{outline:2px solid #19232a;outline-offset:-2px;background:#943e1f}
+.k-w::before{color:#4273a3}.k-turn::before{color:#d49a2a}.k-forced::before{color:#943e1f}
+@media(max-width:800px){.glance{grid-template-columns:1fr 1fr}.ladder ol{grid-template-columns:1fr 1fr}.attempts{grid-template-columns:repeat(4,1fr)}.krow{grid-template-columns:1fr 60px}.krow span{grid-column:1/-1}}
+#trace #phase{height:auto;margin-bottom:4px}
+.bars tbody th{width:34%}
