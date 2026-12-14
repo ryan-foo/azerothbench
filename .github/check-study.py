@@ -103,4 +103,19 @@ assert (
     round(float(windows[0]["seconds"])) == 668
     and (windows[0]["copper"], windows[-1]["copper"]) == ("1154", "254")
 )
+door = rows("data/door-model.csv")
+expected = {"rust": 15, "rust-recovery": 14, "lumine-single": 1, "lumine-sequence": 5}
+assert len(door) == 60
+for name, passes in expected.items():
+    group = [r for r in door if r["controller"] == name]
+    assert {(r["turn"], r["repeat"]) for r in group} == {
+        (turn, rep) for turn in ("left", "right", "none") for rep in "12345"
+    }
+    assert total(group, "passed") == [passes]
+    for r in group:
+        distance = float(r["yards"])
+        assert 0 <= distance < float("inf") and int(r["passed"]) == (distance <= 2)
+    if name == "rust-recovery":
+        assert total(group, "recovery_triggers", "applied_overrides") == [14, 0]
+        assert all(int(r["applied_overrides"]) == 0 for r in group)
 print("Verified the published results.")

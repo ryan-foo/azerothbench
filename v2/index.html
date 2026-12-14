@@ -152,6 +152,13 @@
 <p>At ticks 2 and 3, counting from zero, the driver substitutes a left turn, a right turn or a release. The input lasts 200 milliseconds. The angle actually turned can vary. We stop after 4.4 seconds and compare the final server position with the saved position after logout. They must agree within 0.1 yard.</p>
 <p>In the CSV, each character is one tick. A dot releases the keys, <code>a</code> and <code>d</code> turn left and right, and <code>w</code> walks forward. The requested and applied columns separate the program’s choice from the intervention. One login and one launch failed before scoring. The corrected batch supplied the missing left-turn trial and repeated the other two conditions.</p></details>
 
+<h3 id="lumine">Who pressed the keys?</h3>
+<p>In a later test I gave <a href="https://huggingface.co/LumineResearch/Lumine2-EN">Lumine2-EN</a> a chance to correct the Rust program’s steering. The rogue reached the door in 14 of 15 attempts. The controller checked for a correction 14 times across those runs. <strong>Zero suggestions changed a keypress.</strong></p>
+<p>Rust on its own reached the door 15 times out of 15. I tried two ways of sending Lumine’s commands to the game when it drove alone. The first version kept one key at a time. The rogue made it once in 15 attempts. The second played each reply in six timed steps and let the rogue walk and turn together. It made it five times in 15 attempts.</p>
+<details><summary>How the 60 door trials were scored</summary>
+<p>Each setup got five attempts apiece with a left turn, a right turn and no turn. The rogue started 8.13 yards from the target in Goldshire. After 4.4 seconds it had to be within two yards, with the server position confirmed after logout. <a href="data/door-model.csv">Download the 60 results</a>.</p>
+<p>The two Lumine setups also differed in their prompts, camera controls and timing. These runs can’t tell us which change helped. All four setups used the same familiar entrance. None of these trials went upstairs.</p></details>
+
 <h2 id="purchase">Buying Stealth, with help</h2>
 <p>To test the whole errand end to end, I gave the bot the route around the upstairs railing and let it read its position and heading from the server. An addon handled the click on the trainer menu. This runs on a private test server.</p>
 <figure class="plate">
@@ -226,7 +233,6 @@
 <h2 id="next">Next: an inn it has never seen</h2>
 <p>A bot that remembers the stairs in the Lion’s Pride Inn can still get lost in the next inn. The next test starts outside an unfamiliar building with no saved route. First, can it get close enough to open the trainer menu? The spellbook check comes after that.</p>
 <p>The plan has three passes on the same starts. A model that plays from the screen gets one minute alone. Then a second model gives directions such as “go around the railing.” In the last pass, that adviser sees only the opening frame, which tests whether it needs to follow the trip to help.</p>
-<p>So far the door trials used image matching, and the trained navigator ran only in the flat simulator. I haven’t yet tested a human player or a trained model on the door task.</p>
 
 <section id="evidence">
 <h2>Data &amp; sources</h2>
